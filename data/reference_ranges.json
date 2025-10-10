@@ -1,0 +1,683 @@
+{
+  "__disclaimer": "This data is for informational purposes only and is not a substitute for professional medical advice. Ranges vary by lab, age, and sex. Always interpret results in clinical context.",
+
+  "Complete Blood Count (CBC)": {
+    "Hemoglobin": {
+      "aliases": ["Hb", "HGB"],
+      "category": "CBC",
+      "unit": "g/dL",
+      "normal": {
+        "default": [13.2, 16.6],
+        "male": [13.2, 16.6],
+        "female": [11.6, 15.0]
+      },
+      "low_condition": "Anemia (e.g., Iron Deficiency)",
+      "high_condition": "Polycythemia, Dehydration, Lung Disease",
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Packed Cell Volume (PCV) / Hematocrit": {
+      "aliases": ["Hematocrit", "PCV", "Hct"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {
+        "default": [38.3, 48.6],
+        "male": [38.3, 48.6],
+        "female": [35.5, 44.9]
+      },
+      "low_condition": "Anemia, Bleeding, Overhydration",
+      "high_condition": "Dehydration, Polycythemia Vera"
+    },
+    "Red Blood Cell Count": {
+      "aliases": ["RBC", "Erythrocyte Count"],
+      "category": "CBC",
+      "unit": "million/mcL",
+      "normal": {
+        "default": [4.5, 5.5],
+        "male": [4.5, 5.9],
+        "female": [4.0, 5.2]
+      },
+      "low_condition": "Anemia, Bleeding, Bone Marrow Failure",
+      "high_condition": "Polycythemia Vera, Dehydration, Smoking"
+    },
+    "Mean Corpuscular Volume": {
+      "aliases": ["MCV"],
+      "category": "CBC",
+      "unit": "fL",
+      "normal": {"default": [80, 100]},
+      "low_condition": "Microcytic Anemia (Iron Deficiency)",
+      "high_condition": "Macrocytic Anemia (B12/Folate Deficiency)"
+    },
+    "Mean Corpuscular Hemoglobin": {
+      "aliases": ["MCH"],
+      "category": "CBC",
+      "unit": "pg",
+      "normal": {"default": [27, 33]},
+      "low_condition": "Hypochromic Anemia (Iron Deficiency)",
+      "high_condition": "Macrocytic Anemia"
+    },
+    "Mean Corpuscular Hb Concentration": {
+      "aliases": ["MCHC"],
+      "category": "CBC",
+      "unit": "g/dL",
+      "normal": {"default": [31.5, 35.7]},
+      "low_condition": "Iron Deficiency Anemia",
+      "high_condition": "Hereditary Spherocytosis"
+    },
+    "Red Cell Distribution Width": {
+      "aliases": ["RDW", "RDW-CV"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [11.6, 14.8]},
+      "high_condition": "Anisocytosis (e.g., Iron Deficiency Anemia)"
+    },
+    "Total Leucocyte Count": {
+      "aliases": ["TLC", "WBC", "White Blood Cell Count", "Leucocyte Count"],
+      "category": "CBC",
+      "unit": "cells/mcL",
+      "normal": {"default": [4000, 11000]},
+      "low_condition": "Leukopenia (e.g., Viral Infection, Autoimmune)",
+      "high_condition": "Leukocytosis (e.g., Infection, Inflammation)"
+    },
+    "Neutrophils": {
+      "aliases": ["Neut"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [40, 75]},
+      "low_condition": "Neutropenia (Severe Infection, Autoimmune)",
+      "high_condition": "Bacterial Infection, Inflammation"
+    },
+    "Lymphocytes": {
+      "aliases": ["Lymph"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [20, 45]},
+      "low_condition": "Lymphocytopenia (Immunodeficiency)",
+      "high_condition": "Viral Infection, Leukemia"
+    },
+    "Monocytes": {
+      "aliases": ["Mono"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [2, 10]},
+      "low_condition": "Aplastic Anemia",
+      "high_condition": "Chronic Inflammation, Infection"
+    },
+    "Eosinophils": {
+      "aliases": ["Eos"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [1, 6]},
+      "low_condition": "Cushing's Syndrome, Steroid Use",
+      "high_condition": "Allergies, Asthma, Parasitic Infection"
+    },
+    "Basophils": {
+      "aliases": ["Baso"],
+      "category": "CBC",
+      "unit": "%",
+      "normal": {"default": [0.5, 2]},
+      "low_condition": "Hyperthyroidism, Acute Infections",
+      "high_condition": "Allergic Reactions, Chronic Inflammation"
+    },
+    "Platelet Count": {
+      "aliases": ["PLT"],
+      "category": "Platelets",
+      "unit": "per mcL",
+      "normal": {"default": [150000, 450000]},
+      "low_condition": "Thrombocytopenia (Bleeding Risk)",
+      "high_condition": "Thrombocytosis (Clotting Risk)"
+    },
+    "Mean Platelet Volume": {
+      "aliases": ["MPV"],
+      "category": "Platelets",
+      "unit": "fL",
+      "normal": {"default": [7.5, 12.5]},
+      "low_condition": "Aplastic Anemia",
+      "high_condition": "Immune Thrombocytopenia"
+    }
+  },
+
+  "Liver Function Panel": {
+    "Alanine Aminotransferase": {
+      "aliases": ["ALT", "SGPT"],
+      "category": "Liver",
+      "unit": "U/L",
+      "normal": {"default": [7, 55]},
+      "high_condition": "Liver Cell Damage (Hepatitis, Cirrhosis)",
+      "drug_group": "Hepato-Protective"
+    },
+    "Aspartate Aminotransferase": {
+      "aliases": ["AST", "SGOT"],
+      "category": "Liver",
+      "unit": "U/L",
+      "normal": {"default": [8, 48]},
+      "high_condition": "Liver/Muscle/Heart Cell Damage",
+      "drug_group": "Hepato-Protective"
+    },
+    "Alkaline Phosphatase": {
+      "aliases": ["ALP"],
+      "category": "Liver",
+      "unit": "U/L",
+      "normal": {"default": [40, 129]},
+      "low_condition": "Hypophosphatasia, Malnutrition",
+      "high_condition": "Bile Duct Obstruction, Bone Disease"
+    },
+    "Bilirubin, Total": {
+      "aliases": ["Total Bilirubin"],
+      "category": "Liver",
+      "unit": "mg/dL",
+      "normal": {"default": [0.1, 1.2]},
+      "high_condition": "Jaundice, Liver Disease, Hemolysis"
+    },
+    "Bilirubin, Direct": {
+      "aliases": ["Direct Bilirubin"],
+      "category": "Liver",
+      "unit": "mg/dL",
+      "normal": {"default": [0.0, 0.3]},
+      "high_condition": "Bile Duct Obstruction"
+    },
+    "Total Protein": {
+      "category": "Liver",
+      "unit": "g/dL",
+      "normal": {"default": [6.3, 7.9]},
+      "low_condition": "Malnutrition, Liver/Kidney Disease",
+      "high_condition": "Chronic Inflammation, Dehydration"
+    },
+    "Albumin": {
+      "category": "Liver",
+      "unit": "g/dL",
+      "normal": {"default": [3.5, 5.0]},
+      "low_condition": "Liver Disease, Kidney Disease, Malnutrition",
+      "high_condition": "Dehydration"
+    },
+    "Globulin": {
+      "category": "Liver",
+      "unit": "g/dL",
+      "normal": {"default": [2.0, 3.5]},
+      "low_condition": "Immunodeficiency Disorders",
+      "high_condition": "Chronic Inflammation, Autoimmune Disease"
+    },
+    "Albumin:Globulin Ratio": {
+      "aliases": ["A/G Ratio", "A:G Ratio"],
+      "category": "Liver",
+      "unit": "Ratio",
+      "normal": {"default": [1.1, 2.5]},
+      "low_condition": "Autoimmune Disease, Cirrhosis",
+      "high_condition": "Leukemia, Genetic Disorders"
+    },
+    "Gamma-Glutamyl Transferase": {
+      "aliases": ["GGT", "Gamma GT"],
+      "category": "Liver",
+      "unit": "U/L",
+      "normal": {"default": [9, 48]},
+      "high_condition": "Liver Disease, Bile Duct Obstruction, Alcohol Abuse"
+    }
+  }
+  ,
+  "Lipid Panel": {
+    "Total Cholesterol": {
+      "aliases": ["Cholesterol"],
+      "category": "Lipids",
+      "unit": "mg/dL",
+      "normal": {"default": [0, 200]},
+      "low_condition": "Malnutrition, Hyperthyroidism",
+      "high_condition": "High risk of heart disease",
+      "drug_group": "Cardiovascular System (CVS)"
+    },
+    "Triglycerides": {
+      "aliases": ["TG"],
+      "category": "Lipids",
+      "unit": "mg/dL",
+      "normal": {"default": [0, 150]},
+      "low_condition": "Malabsorption, Hyperthyroidism",
+      "high_condition": "High risk of heart disease, Pancreatitis",
+      "drug_group": "Cardiovascular System (CVS)"
+    },
+    "High-Density Lipoprotein": {
+      "aliases": ["HDL"],
+      "category": "Lipids",
+      "unit": "mg/dL",
+      "normal": {"default": [40, 60]},
+      "low_condition": "Increased risk of heart disease",
+      "high_condition": "Lower risk of heart disease"
+    },
+    "Low-Density Lipoprotein": {
+      "aliases": ["LDL"],
+      "category": "Lipids",
+      "unit": "mg/dL",
+      "normal": {"default": [0, 100]},
+      "low_condition": "Malabsorption",
+      "high_condition": "High risk of heart disease",
+      "drug_group": "Cardiovascular System (CVS)"
+    }
+  },
+
+  "Renal (Kidney) Panel": {
+    "Creatinine": {
+      "aliases": ["Serum Creatinine"],
+      "category": "Kidney",
+      "unit": "mg/dL",
+      "normal": {"default": [0.7, 1.3]},
+      "low_condition": "Low Muscle Mass, Malnutrition",
+      "high_condition": "Kidney Dysfunction",
+      "drug_group": "Urology"
+    },
+    "Blood Urea Nitrogen": {
+      "aliases": ["BUN", "Urea"],
+      "category": "Kidney",
+      "unit": "mg/dL",
+      "normal": {"default": [7, 20]},
+      "low_condition": "Liver Disease, Malnutrition",
+      "high_condition": "Kidney Dysfunction, Dehydration, High Protein Diet"
+    },
+    "BUN/Creatinine Ratio": {
+      "category": "Kidney",
+      "unit": "Ratio",
+      "normal": {"default": [10, 20]},
+      "low_condition": "Liver Disease, Low Protein Diet",
+      "high_condition": "Dehydration, GI Bleeding"
+    },
+    "Uric Acid": {
+      "aliases": ["Serum Uric Acid"],
+      "category": "Kidney",
+      "unit": "mg/dL",
+      "normal": {
+        "male": [3.4, 7.0],
+        "female": [2.4, 6.0]
+      },
+      "low_condition": "Wilson's Disease, Fanconi Syndrome",
+      "high_condition": "Gout, Kidney Disease, High Purine Diet"
+    }
+  },
+
+  "Diabetes Panel": {
+    "Glucose, Fasting": {
+      "aliases": ["Fasting Blood Sugar", "FBS", "Fasting Plasma Glucose"],
+      "category": "Diabetes",
+      "unit": "mg/dL",
+      "normal": {"default": [70, 99]},
+      "low_condition": "Hypoglycemia",
+      "high_condition": "Hyperglycemia, Prediabetes, Diabetes",
+      "drug_group": "Anti-Diabetic"
+    },
+    "Glucose, Postprandial": {
+      "aliases": ["PPBS", "Post Meal Sugar", "Post Prandial Glucose"],
+      "category": "Diabetes",
+      "unit": "mg/dL",
+      "normal": {"default": [70, 140]},
+      "high_condition": "Diabetes Mellitus",
+      "drug_group": "Anti-Diabetic"
+    },
+    "Hemoglobin A1c": {
+      "aliases": ["HbA1c", "Glycated Hemoglobin", "A1c"],
+      "category": "Diabetes",
+      "unit": "%",
+      "normal": {"default": [0, 5.6]},
+      "high_condition": "Prediabetes (5.7–6.4%), Diabetes (≥6.5%)",
+      "drug_group": "Anti-Diabetic"
+    },
+    "Insulin (Fasting)": {
+      "aliases": ["Fasting Insulin"],
+      "category": "Diabetes",
+      "unit": "µIU/mL",
+      "normal": {"default": [2, 25]},
+      "low_condition": "Type 1 Diabetes",
+      "high_condition": "Insulin Resistance, PCOS",
+      "drug_group": "Anti-Diabetic"
+    }
+  },
+
+  "Electrolyte Panel": {
+    "Sodium": {
+      "aliases": ["Na"],
+      "category": "Electrolytes",
+      "unit": "mEq/L",
+      "normal": {"default": [135, 145]},
+      "low_condition": "Hyponatremia (Overhydration, Kidney Issues)",
+      "high_condition": "Hypernatremia (Dehydration)"
+    },
+    "Potassium": {
+      "aliases": ["K"],
+      "category": "Electrolytes",
+      "unit": "mEq/L",
+      "normal": {"default": [3.5, 5.2]},
+      "low_condition": "Hypokalemia (Diarrhea, Diuretic Use)",
+      "high_condition": "Hyperkalemia (Kidney Failure)"
+    },
+    "Chloride": {
+      "aliases": ["Cl"],
+      "category": "Electrolytes",
+      "unit": "mEq/L",
+      "normal": {"default": [96, 106]},
+      "low_condition": "Hypochloremia (Vomiting)",
+      "high_condition": "Hyperchloremia (Dehydration, Kidney Disease)"
+    },
+    "Bicarbonate (CO2)": {
+      "aliases": ["HCO3", "Carbon Dioxide", "Bicarbonate"],
+      "category": "Electrolytes",
+      "unit": "mEq/L",
+      "normal": {"default": [22, 29]},
+      "low_condition": "Metabolic Acidosis",
+      "high_condition": "Metabolic Alkalosis"
+    }
+  },
+
+  "Thyroid Panel": {
+    "Thyroid-Stimulating Hormone": {
+      "aliases": ["TSH"],
+      "category": "Thyroid",
+      "unit": "mIU/L",
+      "normal": {"default": [0.4, 4.0]},
+      "low_condition": "Hyperthyroidism",
+      "high_condition": "Hypothyroidism",
+      "drug_group": "Anti-Thyroid"
+    },
+    "Thyroxine (T4), Total": {
+      "aliases": ["T4", "Total T4"],
+      "category": "Thyroid",
+      "unit": "mcg/dL",
+      "normal": {"default": [4.5, 11.7]},
+      "low_condition": "Hypothyroidism",
+      "high_condition": "Hyperthyroidism",
+      "drug_group": "Anti-Thyroid"
+    },
+    "Triiodothyronine (T3), Total": {
+      "aliases": ["T3", "Total T3"],
+      "category": "Thyroid",
+      "unit": "ng/dL",
+      "normal": {"default": [80, 200]},
+      "low_condition": "Hypothyroidism",
+      "high_condition": "Hyperthyroidism",
+      "drug_group": "Anti-Thyroid"
+    },
+    "Free T4": {
+      "aliases": ["FT4", "Free Thyroxine"],
+      "category": "Thyroid",
+      "unit": "ng/dL",
+      "normal": {"default": [0.8, 2.0]},
+      "low_condition": "Hypothyroidism",
+      "high_condition": "Hyperthyroidism"
+    },
+    "Free T3": {
+      "aliases": ["FT3", "Free Triiodothyronine"],
+      "category": "Thyroid",
+      "unit": "pg/mL",
+      "normal": {"default": [2.3, 4.2]},
+      "low_condition": "Hypothyroidism",
+      "high_condition": "Hyperthyroidism"
+    }
+  }
+  ,
+  "Iron Panel": {
+    "Iron, Total": {
+      "aliases": ["Serum Iron"],
+      "category": "Iron",
+      "unit": "mcg/dL",
+      "normal": {"default": [60, 170]},
+      "low_condition": "Iron Deficiency Anemia",
+      "high_condition": "Hemochromatosis (Iron Overload)",
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Ferritin": {
+      "category": "Iron",
+      "unit": "ng/mL",
+      "normal": {"default": [24, 336]},
+      "low_condition": "Iron Deficiency (early stage)",
+      "high_condition": "Iron Overload, Inflammation"
+    },
+    "Total Iron Binding Capacity": {
+      "aliases": ["TIBC"],
+      "category": "Iron",
+      "unit": "mcg/dL",
+      "normal": {"default": [240, 450]},
+      "low_condition": "Hemochromatosis, Malnutrition",
+      "high_condition": "Iron Deficiency Anemia"
+    },
+    "Transferrin Saturation": {
+      "aliases": ["TSAT"],
+      "category": "Iron",
+      "unit": "%",
+      "normal": {"default": [20, 50]},
+      "low_condition": "Iron Deficiency",
+      "high_condition": "Hemochromatosis"
+    }
+  },
+
+  "Vitamins & Minerals": {
+    "Vitamin D, 25-OH": {
+      "aliases": ["25-Hydroxyvitamin D"],
+      "category": "Vitamins",
+      "unit": "ng/mL",
+      "normal": {"default": [30, 80]},
+      "conversion_factors": {"nmol/L": 2.496},
+      "low_condition": "Vitamin D Deficiency, Osteoporosis Risk",
+      "high_condition": "Vitamin D Toxicity (rare)",
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Vitamin B12": {
+      "aliases": ["Cobalamin"],
+      "category": "Vitamins",
+      "unit": "pg/mL",
+      "normal": {"default": [200, 900]},
+      "low_condition": "Pernicious Anemia, Nerve Problems",
+      "high_condition": "Liver Disease, Diabetes",
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Folate (Vitamin B9)": {
+      "aliases": ["Folate"],
+      "category": "Vitamins",
+      "unit": "ng/mL",
+      "normal": {"default": [2.7, 17.0]},
+      "low_condition": "Megaloblastic Anemia",
+      "high_condition": null,
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Calcium": {
+      "category": "Minerals",
+      "unit": "mg/dL",
+      "normal": {"default": [8.6, 10.3]},
+      "low_condition": "Hypocalcemia (Vitamin D deficiency)",
+      "high_condition": "Hypercalcemia (Parathyroid problem)",
+      "drug_group": "Supplement/Vitamin/Mineral"
+    },
+    "Magnesium": {
+      "category": "Minerals",
+      "unit": "mg/dL",
+      "normal": {"default": [1.7, 2.4]},
+      "low_condition": "Hypomagnesemia (Malnutrition, Alcoholism)",
+      "high_condition": "Renal Failure"
+    },
+    "Phosphorus": {
+      "category": "Minerals",
+      "unit": "mg/dL",
+      "normal": {"default": [2.5, 4.5]},
+      "low_condition": "Hyperparathyroidism, Vitamin D Deficiency",
+      "high_condition": "Kidney Disease"
+    }
+  },
+
+  "Coagulation Panel": {
+    "Prothrombin Time": {
+      "aliases": ["PT"],
+      "category": "Coagulation",
+      "unit": "seconds",
+      "normal": {"default": [11, 13.5]},
+      "low_condition": "Increased Clotting Risk",
+      "high_condition": "Bleeding Tendency, Liver Disease",
+      "drug_group": "Anticoagulant"
+    },
+    "International Normalized Ratio": {
+      "aliases": ["INR"],
+      "category": "Coagulation",
+      "unit": "ratio",
+      "normal": {"default": [0.8, 1.1]},
+      "high_condition": "Bleeding Tendency (therapeutic for warfarin)",
+      "drug_group": "Anticoagulant"
+    },
+    "Partial Thromboplastin Time": {
+      "aliases": ["aPTT", "PTT"],
+      "category": "Coagulation",
+      "unit": "seconds",
+      "normal": {"default": [25, 35]},
+      "low_condition": "Increased Clotting Risk",
+      "high_condition": "Bleeding Disorder, Heparin Use",
+      "drug_group": "Anticoagulant"
+    },
+    "D-Dimer": {
+      "aliases": ["D Dimer"],
+      "category": "Coagulation",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 500]},
+      "high_condition": "Thromboembolism, DIC"
+    }
+  },
+
+  "Inflammatory & Cardiac Markers": {
+    "C-Reactive Protein": {
+      "aliases": ["CRP", "High-Sensitivity CRP", "hs-CRP"],
+      "category": "Inflammation",
+      "unit": "mg/L",
+      "normal": {"default": [0, 5.0]},
+      "high_condition": "Inflammation, Infection, Heart Disease Risk",
+      "drug_group": "Analgesic/Antipyretic/Anti-Inflammatory"
+    },
+    "Erythrocyte Sedimentation Rate": {
+      "aliases": ["ESR", "Sed Rate"],
+      "category": "Inflammation",
+      "unit": "mm/hr",
+      "normal": {"male": [0, 15], "female": [0, 20]},
+      "low_condition": "Polycythemia, Sickle Cell Anemia",
+      "high_condition": "Inflammation, Autoimmune Disease, Infection",
+      "drug_group": "Analgesic/Antipyretic/Anti-Inflammatory"
+    },
+    "Troponin I": {
+      "category": "Cardiac",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 0.04]},
+      "high_condition": "Heart Muscle Damage (Myocardial Infarction)"
+    },
+    "Creatine Kinase-MB": {
+      "aliases": ["CK-MB"],
+      "category": "Cardiac",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 5]},
+      "high_condition": "Heart Muscle Inflammation or Damage"
+    },
+    "Procalcitonin": {
+      "aliases": ["PCT"],
+      "category": "Inflammation",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 0.5]},
+      "high_condition": "Bacterial Sepsis"
+    }
+  },
+
+  "Metabolic & Pancreatic": {
+    "Lactate Dehydrogenase": {
+      "aliases": ["LDH"],
+      "category": "Metabolic",
+      "unit": "U/L",
+      "normal": {"default": [140, 280]},
+      "high_condition": "Tissue Damage, Hemolysis"
+    },
+    "Amylase": {
+      "aliases": ["Serum Amylase"],
+      "category": "Pancreas",
+      "unit": "U/L",
+      "normal": {"default": [30, 110]},
+      "high_condition": "Pancreatitis"
+    },
+    "Lipase": {
+      "aliases": ["Serum Lipase"],
+      "category": "Pancreas",
+      "unit": "U/L",
+      "normal": {"default": [0, 160]},
+      "high_condition": "Pancreatitis"
+    }
+  },
+
+  "Microbiology / Serology": {
+    "HBsAg (Hepatitis B Surface Antigen)": {
+      "aliases": ["HBsAg"],
+      "category": "Serology",
+      "unit": "Reactive/Non-reactive",
+      "normal": {"default": [0, 0]},
+      "high_condition": "Hepatitis B Infection"
+    },
+    "Anti-HCV": {
+      "aliases": ["HCV Ab"],
+      "category": "Serology",
+      "unit": "Reactive/Non-reactive",
+      "normal": {"default": [0, 0]},
+      "high_condition": "Hepatitis C Infection"
+    },
+    "HIV 1/2 Antibody": {
+      "aliases": ["HIV Ab"],
+      "category": "Serology",
+      "unit": "Reactive/Non-reactive",
+      "normal": {"default": [0, 0]},
+      "high_condition": "HIV Infection"
+    }
+  },
+
+  "Oncology / Tumor Markers": {
+    "Prostate Specific Antigen": {
+      "aliases": ["PSA"],
+      "category": "Tumor Marker",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 4]},
+      "high_condition": "Prostate Disease/Malignancy"
+    },
+    "CA-125": {
+      "category": "Tumor Marker",
+      "unit": "U/mL",
+      "normal": {"default": [0, 35]},
+      "high_condition": "Ovarian Cancer Marker"
+    },
+    "CEA": {
+      "aliases": ["Carcinoembryonic Antigen"],
+      "category": "Tumor Marker",
+      "unit": "ng/mL",
+      "normal": {"default": [0, 3]},
+      "high_condition": "Colorectal, Pancreatic, or Lung Cancer"
+    }
+  },
+
+  "Hormones": {
+    "Cortisol": {
+      "category": "Hormones",
+      "unit": "mcg/dL",
+      "normal": {"default": [6, 23]},
+      "low_condition": "Addison's Disease",
+      "high_condition": "Cushing's Syndrome, Stress",
+      "drug_group": "Steroids & Hormones"
+    },
+    "Prolactin": {
+      "category": "Hormones",
+      "unit": "ng/mL",
+      "normal": {"default": [4, 23]},
+      "high_condition": "Prolactinoma, Hypothyroidism"
+    },
+    "Testosterone": {
+      "category": "Hormones",
+      "unit": "ng/dL",
+      "normal": {
+        "male": [270, 1070],
+        "female": [15, 70]
+      },
+      "low_condition": "Hypogonadism",
+      "high_condition": "Androgen Excess (PCOS)"
+    },
+    "Estradiol (E2)": {
+      "aliases": ["E2"],
+      "category": "Hormones",
+      "unit": "pg/mL",
+      "normal": {
+        "male": [10, 50],
+        "female": [30, 400]
+      },
+      "low_condition": "Menopause, Hypogonadism",
+      "high_condition": "Estrogen-Producing Tumors"
+    }
+  }
+}
+

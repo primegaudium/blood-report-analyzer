@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Blood Report Analyzer</title>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* --- FUTURISTIC/PROFESSIONAL STYLES --- */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-color: #111318;
+      --surface-color: #1a1d23;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-color: #0ea5e9; /* A clean, professional blue */
+      --status-normal: #10b981;
+      --status-high: #ef4444;
+      --status-low: #f59e0b;
+      --status-unknown: #64748b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text-primary);
+      padding: 30px;
+    }
+
+    .dashboard { max-width: 1200px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 40px;
+      font-size: 2.5em;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .upload-section {
+      background-color: var(--surface-color);
+      padding: 40px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 30px;
+      border: 1px dashed var(--border-color);
+    }
+    .upload-section h2 { color: var(--text-primary); font-weight: 600; margin-bottom: 20px; }
+    .upload-section input[type="file"] { display: none; }
+    .upload-label {
+      background-color: var(--accent-color);
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.2s ease;
+      display: inline-block;
+    }
+    .upload-label:hover { background-color: #0284c7; }
+    #upload-status { margin-top: 20px; font-style: italic; color: var(--text-secondary); }
+
+    .download-buttons { text-align: center; margin-bottom: 30px; display: flex; gap: 15px; justify-content: center; }
+    .download-buttons button {
+      background-color: var(--surface-color);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .download-buttons button:hover { background-color: var(--border-color); color: var(--text-primary); }
+
+    .summary { background-color: var(--surface-color); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 30px; border-left: 4px solid var(--accent-color); }
+    .summary h2 { color: var(--text-primary); margin-bottom: 8px; font-weight: 600; }
+    
+    .filters { background-color: var(--surface-color); padding: 15px; border-radius: 12px; display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 30px; }
+    .filters input {
+      padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-color); background-color: var(--bg-color);
+      color: var(--text-primary); outline: none; transition: border-color 0.2s ease; width: 250px;
+    }
+    .filters input:focus { border-color: var(--accent-color); }
+    .filters button {
+      background-color: transparent; color: var(--text-secondary); border: 1px solid var(--border-color);
+      padding: 10px 15px; border-radius: 8px; cursor: pointer; transition: all 0.2s ease-in-out;
+    }
+    .filters button:hover { background-color: var(--border-color); color: var(--text-primary); }
+
+    .charts { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; margin-bottom: 30px; }
+    .chart-container {
+      position: relative;
+      background: var(--surface-color);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 450px;
+      height: 450px;
+    }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    
+    .card {
+      background-color: var(--surface-color);
+      position: relative;
+      border-left: 4px solid;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+    .card.normal { border-left-color: var(--status-normal); }
+    .card.high { border-left-color: var(--status-high); }
+    .card.low { border-left-color: var(--status-low); }
+    .card.unknown, .card.no-reference { border-left-color: var(--status-unknown); }
+    
+    /* --- KEY CHANGE: Adjusted styling for better alignment and no overlap --- */
+    .test-name { 
+      font-size: 1.1em; 
+      font-weight: 600; 
+      color: var(--text-primary); 
+      margin-bottom: 12px;
+      padding-right: 50px; /* Add padding to prevent text from going under confidence score */
+      word-break: break-word; /* Ensure long names wrap */
+    }
+    .test-info { font-size: 0.95em; color: var(--text-secondary); line-height: 1.5; }
+    .test-info b { color: var(--text-primary); font-weight: 500; }
+    .normal-range { font-size: 0.85em; opacity: 0.7; }
+    .test-info i { font-style: normal; }
+
+    .confidence-score {
+        position: absolute;
+        top: 15px; /* Keep it at the top */
+        right: 20px; /* Align to the right */
+        font-size: 0.75em; /* Slightly smaller to take less space */
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.3);
+        /* Ensure it's above other content but doesn't cause overflow */
+        z-index: 10; 
+    }
+
+    .footer {
+        text-align: center;
+        padding: 40px 20px 20px 20px;
+        font-size: 0.8em;
+        color: rgba(255, 255, 255, 0.3);
+        letter-spacing: 0.5px;
+        font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    <h1>AI Blood Report Analyzer</h1>
+    <div class="upload-section">
+      <h2>Upload a Blood Report PDF</h2>
+      <input type="file" id="pdfUpload" accept=".pdf">
+      <label for="pdfUpload" class="upload-label">Choose File</label>
+      <div id="upload-status">No file selected.</div>
+    </div>
+    <div id="results-dashboard" class="hidden">
+      <div class="download-buttons">
+        <button onclick="downloadImage()">Save as Image</button>
+        <button onclick="downloadPDF()">Save as PDF</button>
+      </div>
+      <div class="summary" id="summary"></div>
+      <div class="filters">
+        <input type="text" id="searchInput" placeholder="Search test..." />
+        <button onclick="setFilter('all')">All</button>
+        <button onclick="setFilter('normal')">Normal</button>
+        <button onclick="setFilter('abnormal')">Abnormal</button>
+      </div>
+      <div class="charts">
+        <div class="chart-container"> <canvas id="statusPie"></canvas> </div>
+        <div class="chart-container"> <canvas id="categoryPie"></canvas> </div>
+      </div>
+      <div class="grid" id="results"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    A Project by Harsh Raj
+  </footer>
+
+  <script>
+    let allTests = [], currentFilter = "all", currentSearch = "";
+
+    const THEME_COLORS = {
+      background: '#111318',
+      textPrimary: '#f1f5f9',
+      textSecondary: '#94a3b8',
+      status: { normal: '#10b981', high: '#ef4444', low: '#f59e0b', unknown: '#64748b' },
+      categories: ["#0ea5e9", "#0284c7", "#6366f1", "#4f46e5", "#8b5cf6", "#7c3aed", "#a78bfa"]
+    };
+    
+    Chart.defaults.color = THEME_COLORS.textSecondary;
+    Chart.defaults.font.family = 'Inter';
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const pdfUpload = document.getElementById('pdfUpload');
+      const uploadStatus = document.getElementById('upload-status');
+      pdfUpload.addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        uploadStatus.textContent = `Analyzing ${file.name}...`;
+        document.getElementById('results-dashboard').classList.add('hidden');
+        const formData = new FormData();
+        formData.append('file', file);
+        fetch('/analyze', { method: 'POST', body: formData })
+        .then(response => {
+          if (!response.ok) { return response.json().then(err => { throw new Error(err.error || 'Unknown server error') }); }
+          return response.json();
+        })
+        .then(data => {
+          allTests = data.insights.filter(test => test.status !== 'Not Parsed' && test.status !== 'Unmatched');
+          document.getElementById('results-dashboard').classList.remove('hidden');
+          uploadStatus.textContent = `Analysis complete for ${file.name}.`;
+          renderDashboard();
+        })
+        .catch(error => {
+          console.error('Analysis failed:', error);
+          uploadStatus.textContent = `Error: ${error.message}`;
+        });
+      });
+      document.getElementById("searchInput").addEventListener("input", function () {
+        currentSearch = this.value.toLowerCase(); renderDashboard();
+      });
+    });
+
+    function renderDashboard() {
+      const filteredTests = allTests.filter(test => {
+        const nameMatch = test.test.toLowerCase().includes(currentSearch);
+        const isNormal = test.status === "Normal";
+        const isAbnormal = test.status === "High" || test.status === "Low";
+        if (currentFilter === "normal" && !isNormal) return false;
+        if (currentFilter === "abnormal" && !isAbnormal) return false;
+        return nameMatch;
+      });
+      renderSummary(filteredTests);
+      renderCards(filteredTests);
+      renderCharts(filteredTests);
+    }
+
+    function renderSummary(filteredTests) {
+      const summaryDiv = document.getElementById("summary");
+      const abnormalCount = filteredTests.filter(t => t.status === 'High' || t.status === 'Low').length;
+      summaryDiv.innerHTML = `<h2>Key Findings</h2><p>Found <b>${abnormalCount}</b> abnormal result(s) that may require further attention.</p>`;
+    }
+
+    function renderCards(tests) {
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+      if (tests.length === 0) {
+        resultsDiv.innerHTML = "<p style='text-align: center; color: var(--text-secondary);'>No tests match the current filter.</p>";
+        return;
+      }
+      tests.forEach(test => {
+        const card = createResultCard(test);
+        resultsDiv.appendChild(card);
+      });
+    }
+
+    function createResultCard(test) {
+      const card = document.createElement("div");
+      card.className = `card ${test.status.toLowerCase().replace(/ /g, '-')}`;
+      const condition = test.condition_hint || "";
+      const normalRangeStr = (test.reference_range && test.reference_range[0] !== null) ? `(${test.reference_range[0]} - ${test.reference_range[1]})` : 'N/A';
+      const displayUnit = test.canonical_unit || test.reported_unit || "";
+      const displayValue = test.parsed_value !== null ? test.parsed_value : test.reported_value;
+      const confidencePercent = (test.match_confidence * 100).toFixed(0) + '%';
+      const confidenceElement = `<span class="confidence-score">${confidencePercent}</span>`;
+      card.innerHTML = `${confidenceElement}<div class="test-name">${test.test}</div><div class="test-info">Value: <b>${displayValue}</b> ${displayUnit} <span class="normal-range">Normal: ${normalRangeStr}</span></div><div class="test-info">Status: <b>${test.status}</b></div>${condition ? `<div class="test-info">Potential Condition: <i>${condition}</i></div>` : ""}`;
+      return card;
+    }
+
+    function renderCharts(tests) {
+      const statusCounts = { Normal: 0, High: 0, Low: 0, Other: 0 };
+      const categoryCounts = {};
+      tests.forEach(test => {
+        if (test.status === 'Normal') statusCounts.Normal++;
+        else if (test.status === 'High') statusCounts.High++;
+        else if (test.status === 'Low') statusCounts.Low++;
+        else statusCounts.Other++;
+        const category = test.details ? test.details._category.replace(' Panel', '') : getCategory(test.test);
+        categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+      });
+
+      const chartOptions = {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', align: 'center', labels: { font: { size: 14 }, boxWidth: 12, padding: 20, usePointStyle: true, pointStyle: 'circle' } },
+          title: { display: true, text: "Chart Title", color: THEME_COLORS.textPrimary, font: { size: 16, weight: '600' } }
+        }
+      };
+
+      const chart1 = Chart.getChart("statusPie"); if (chart1) chart1.destroy();
+      const statusOptions = JSON.parse(JSON.stringify(chartOptions));
+      statusOptions.plugins.title.text = 'Result Status Distribution';
+      new Chart(document.getElementById("statusPie"), { 
+        type: "doughnut", 
+        data: { labels: Object.keys(statusCounts), datasets: [{ data: Object.values(statusCounts), backgroundColor: [ THEME_COLORS.status.normal, THEME_COLORS.status.high, THEME_COLORS.status.low, THEME_COLORS.status.unknown ], borderColor: THEME_COLORS.background, borderWidth: 4 }] }, 
+        options: statusOptions
+      });
+      
+      const chart2 = Chart.getChart("categoryPie"); if (chart2) chart2.destroy();
+      const categoryOptions = JSON.parse(JSON.stringify(chartOptions));
+      categoryOptions.plugins.title.text = 'Test Category Coverage';
+      new Chart(document.getElementById("categoryPie"), { 
+        type: "doughnut", 
+        data: { labels: Object.keys(categoryCounts), datasets: [{ data: Object.values(categoryCounts), backgroundColor: THEME_COLORS.categories, borderColor: THEME_COLORS.background, borderWidth: 4 }] }, 
+        options: categoryOptions
+      });
+    }
+
+    function getCategory(testName) {
+      const name = testName.toLowerCase();
+      if (name.includes("bilirubin") || name.includes("alt") || name.includes("ast") || name.includes("ggt") || name.includes("albumin")) return "Liver";
+      if (name.includes("vitamin")) return "Vitamins";
+      if (name.includes("hemoglobin") || name.includes("rbc") || name.includes("mch") || name.includes("pcv")) return "CBC";
+      if (name.includes("platelet") || name.includes("mpv")) return "Platelets";
+      if (name.includes("creatinine")) return "Kidney";
+      if (name.includes("calcium") || name.includes("protein") || name.includes("globulin")) return "Minerals";
+      return "Others";
+    }
+
+    function setFilter(filterType) { currentFilter = filterType; renderDashboard(); }
+
+    async function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const dashboard = document.getElementById("results-dashboard");
+        const canvas = await html2canvas(dashboard, { scale: 1.5, backgroundColor: '#111318' });
+        const imgData = canvas.toDataURL("image/jpeg", 0.8);
+        const pdf = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        let heightLeft = pdfHeight, position = 0;
+        pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, pdfHeight);
+        heightLeft -= pdf.internal.pageSize.getHeight();
+        while (heightLeft > 0) {
+            position = heightLeft - pdfHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'JPEG', 0, position, pdfWidth, pdfHeight);
+            heightLeft -= pdf.internal.pageSize.getHeight();
+        }
+        pdf.save("blood_report_dashboard.pdf");
+    }
+
+    function downloadImage() {
+        const dashboard = document.getElementById("results-dashboard");
+        html2canvas(dashboard, { backgroundColor: '#111318' }).then(canvas => {
+            const link = document.createElement("a");
+            link.download = "blood_report_dashboard.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        });
+    }
+  </script>
+
+</body>
+</html>

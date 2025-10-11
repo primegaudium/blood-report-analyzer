@@ -1,17 +1,6 @@
 # analyzer.py
 """
 Advanced blood/lab report analyzer
-
-Features:
-- Extracts text + tables from PDFs using pdfplumber
-- OCR fallback using pytesseract (for scanned reports) when needed
-- Robust parsing of numeric values, comparators (<, >, <=, >=), units
-- Semantic matching to reference_ranges.json using SentenceTransformers
-- Fuzzy string fallback via rapidfuzz (optional)
-- Unit conversion support using 'conversion_factors' in reference JSON
-- Age/gender-aware normal range selection
-- Returns structured insights: test, reported, parsed_value, comparator, units,
-  canonical match, status (Low/Normal/High/Unmatched), condition hints, match_confidence
 """
 
 import re
@@ -104,11 +93,9 @@ if SEM_AVAILABLE:
         SEM_MODEL = None
         EMBEDDINGS = None
 
-# Helper: normalize text keys
 def normalize_text(s: str) -> str:
     return re.sub(r'[^a-z0-9]', '', (s or '').lower())
 
-# Helper: parse numeric value strings
 NUM_RE = re.compile(r'(?P<comparator>^[<>≤≥≤≥]?)\s*(?P<number>[-+]?[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?)\s*(?P<unit>[%a-zA-Zμµ/._-]+)?', re.UNICODE)
 ND_PATTERNS = re.compile(r'\b(nd|nr|not ?detected|not ?reported|n/a|na|--)\b', re.I)
 
@@ -163,10 +150,9 @@ def extract_from_pdf(pdf_path: str, ocr_fallback: bool = True) -> Tuple[str, Lis
             try:
                 tables = page.extract_tables()
                 for t in tables:
-                    for row in t:
-                        row = [c.strip() if isinstance(c, str) else '' for c in row]
-                        if any(cell for cell in row):
-                            table_rows.append(row)
+                    # Clean rows of None values and strip whitespace
+                    cleaned_table = [[(cell or "").strip() for cell in row] for row in t]
+                    table_rows.extend(cleaned_table)
             except Exception:
                 logger.debug("Table extraction failed for a page.")
     return full_text, table_rows
@@ -177,7 +163,6 @@ LINE_VALUE_PATTERNS = [
     re.compile(r'(?P<name>[A-Za-z()/%\-]{2,30})\s+(?P<value>[-<>0-9\.,eE%μµ/]+(?:\s*[a-zA-Zµμ/]+)?)')
 ]
 
-# --- KEY CHANGE: Added more keywords to ignore ---
 IGNORE_KEYWORDS_RE = re.compile(
     r'(page|lab|patient|report|ref|doctor|consultant|phone|mobile|nabl|accredited|certificate|signature|end of report|interpretation|method|panel|profile|examination)',
     re.I
@@ -188,11 +173,9 @@ def extract_candidates_from_text(full_text: str) -> List[Dict[str, str]]:
     for line in full_text.splitlines():
         line_stripped = line.strip()
         if len(line_stripped) < 4: continue
-        
         if IGNORE_KEYWORDS_RE.search(line_stripped):
             if not re.search(r'[-+]?[0-9]*\.?[0-9]+', line_stripped) or len(line_stripped) > 100:
                 continue
-
         for p in LINE_VALUE_PATTERNS:
             m = p.search(line_stripped)
             if m:
@@ -203,48 +186,50 @@ def extract_candidates_from_text(full_text: str) -> List[Dict[str, str]]:
                     break
     return candidates
 
-# --- KEY CHANGE: Overhauled this function for stricter row integrity ---
+# --- KEY CHANGE: A smarter, more flexible table parser ---
+def find_header_indices(header_row: List[str]) -> Dict[str, int]:
+    indices = {}
+    for i, header in enumerate(header_row):
+        h_lower = header.lower()
+        if 'test' in h_lower or 'name' in h_lower:
+            indices['name'] = i
+        elif 'result' in h_lower:
+            indices['value'] = i
+        elif 'range' in h_lower or 'interval' in h_lower:
+            indices['range'] = i
+        elif 'unit' in h_lower:
+            indices['unit'] = i
+    return indices
+
 def extract_candidates_from_table_rows(rows: List[List[str]]) -> List[Dict[str, str]]:
     candidates = []
-    for row in rows:
-        # A plausible test row should have at least 3 columns: Test Name, Value, Range
-        if len(row) < 3:
+    header_indices = {}
+    for i, row in enumerate(rows):
+        if not any(row): continue
+
+        # Try to detect a header row
+        potential_indices = find_header_indices(row)
+        if 'name' in potential_indices and 'value' in potential_indices:
+            header_indices = potential_indices
+            logger.info(f"Detected table headers at row {i}: {header_indices}")
             continue
 
-        # Find the first column that looks like a numerical result
-        value_idx = -1
-        for i, cell in enumerate(row):
-            if cell and re.search(r'[-+]?[0-9]', cell) and not cell.isalpha():
-                value_idx = i
-                break
-        
-        if value_idx == -1:
-            continue
+        # If we have detected headers, use them to parse data rows
+        if header_indices:
+            name_idx = header_indices.get('name')
+            value_idx = header_indices.get('value')
 
-        # The column before the value should be the test name
-        name_idx = -1
-        for i in range(value_idx - 1, -1, -1):
-             if row[i] and len(row[i]) > 2:
-                 name_idx = i
-                 break
-        
-        if name_idx == -1:
-            continue
-
-        # The column after the value should look like a reference range (contains numbers/hyphen)
-        range_idx = -1
-        if (value_idx + 1) < len(row) and row[value_idx+1] and re.search(r'[0-9-]', row[value_idx+1]):
-            range_idx = value_idx + 1
-
-        if range_idx == -1:
-            continue
-
-        # If all conditions are met, we have a strong candidate
-        test_name = row[name_idx]
-        value_cell = row[value_idx]
-        candidates.append({'test_name': test_name.strip(), 'value_str': value_cell.strip(), 'row': row})
-        
+            if name_idx is not None and value_idx is not None:
+                # Ensure the row is long enough and the key columns have data
+                if len(row) > max(name_idx, value_idx) and row[name_idx] and row[value_idx]:
+                    # Check if the value column looks numeric
+                    if re.search(r'[0-9]', row[value_idx]):
+                        candidates.append({
+                            'test_name': row[name_idx],
+                            'value_str': row[value_idx]
+                        })
     return candidates
+
 
 def semantic_match(query: str) -> Tuple[Optional[Dict[str, Any]], float]:
     q_norm = query.strip()
@@ -364,13 +349,11 @@ def analyze_candidates(candidates: List[Dict[str, Any]], patient_info: Dict[str,
         parsed_value = best_insight_data['parsed_value']
 
         # Context-Aware Validation
-        # 1. Unit Plausibility Check
         canonical_unit = details.get('unit', '')
         if canonical_unit == '%' and parsed_value > 100:
             logger.warning(f"Discarding'{canonical_name}' - value {parsed_value}% is not a valid percentage.")
             continue
 
-        # 2. Range Sanity Check
         lower, upper = pick_reference_range(details, patient_info)
         if upper is not None and upper > 0:
             if parsed_value > (upper * 100):
@@ -410,15 +393,19 @@ def analyze_pdf(pdf_path: str, patient_info_hints: Optional[Dict[str, Any]] = No
     a = re.search(r'\bAge[:\s]*([0-9]{1,3})\b', full_text, re.I)
     if a and not patient_info.get('age'): patient_info['age'] = int(a.group(1))
 
-    candidates = extract_candidates_from_table_rows(table_rows)
-    candidates.extend(extract_candidates_from_text(full_text))
+    # Get candidates from both text and tables
+    table_candidates = extract_candidates_from_table_rows(table_rows)
+    text_candidates = extract_candidates_from_text(full_text)
     
+    # Combine and deduplicate candidates
+    all_candidates = table_candidates + text_candidates
     seen, deduped = set(), []
-    for c in candidates:
+    for c in all_candidates:
+        # Deduplicate based on a combination of normalized name and value string
         k = (normalize_text(c.get('test_name', '')), c.get('value_str', '').strip())
-        if k in seen: continue
-        seen.add(k)
-        deduped.append(c)
+        if k not in seen:
+            seen.add(k)
+            deduped.append(c)
     
     insights = analyze_candidates(deduped, patient_info)
 

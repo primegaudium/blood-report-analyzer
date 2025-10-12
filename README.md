@@ -9,7 +9,6 @@ This is a web application that analyzes PDF blood reports, extracts lab results 
 - **Advanced NLP:** Employs semantic search to accurately match test names.
 - **Interactive Dashboard:** Visualizes results with charts and filterable cards.
 - **API-driven:** Built with FastAPI for a scalable backend.
-- **Deploy Ready:** Includes a `Dockerfile` for easy containerization and deployment.
 
 ## Setup & Installation
 

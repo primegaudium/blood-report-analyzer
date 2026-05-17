@@ -1,6 +1,6 @@
 # AI Blood Report Analyzer
 
-This is a web application that analyzes PDF blood reports, extracts lab  results using advanced NLP, and displays an interactive dashboard with insights.
+This is a web application that analyzes PDF blood reports, extracts lab  results using  advanced NLP, and displays an interactive dashboard with insights.
 
 ## Features
 
